@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Strathmore Lodge – Directory</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1B4F6A">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Directory">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary:   #1B4F6A;
+      --primary-dk:#13394f;
+      --accent:    #2E9E6B;
+      --accent-dk: #22795180;
+      --danger:    #c0392b;
+      --bg:        #EEF2F6;
+      --card:      #ffffff;
+      --text:      #1a2a35;
+      --sub:       #5a7080;
+      --border:    #d8e2ea;
+      --radius:    14px;
+      --shadow:    0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 10px;
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-icon {
+      width: 34px; height: 34px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+
+    h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+    }
+
+    h1 span {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.7;
+      letter-spacing: 0.3px;
+    }
+
+    .sync-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0.75;
+      min-width: 70px;
+      justify-content: flex-end;
+    }
+
+    .sync-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.4);
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+
+    .sync-dot.checking {
+      background: #f0c040;
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    .sync-dot.ok      { background: #2ECC71; }
+    .sync-dot.offline { background: #e67e22; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    /* ── SEARCH ── */
+    .search-wrap {
+      padding: 10px 16px 14px;
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.5;
+      pointer-events: none;
+      font-size: 16px;
+    }
+
+    #search {
+      width: 100%;
+      padding: 11px 14px 11px 40px;
+      border-radius: 10px;
+      border: none;
+      font-family: inherit;
+      font-size: 15px;
+      background: rgba(255,255,255,0.12);
+      color: white;
+      outline: none;
+    }
+
+    #search::placeholder { color: rgba(255,255,255,0.55); }
+
+    /* ── SYNC STATUS BAR ── */
+    #status-bar {
+      font-size: 11px;
+      text-align: center;
+      padding: 4px 16px;
+      background: rgba(0,0,0,0.15);
+      color: rgba(255,255,255,0.7);
+      display: none;
+    }
+
+    #status-bar.visible { display: block; }
+
+    /* ── MAIN CONTENT ── */
+    main {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ── CATEGORY ── */
+    .category-section { display: flex; flex-direction: column; gap: 8px; }
+
+    .category-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--sub);
+      padding-left: 4px;
+    }
+
+    .category-cards { display: flex; flex-direction: column; gap: 1px; }
+
+    /* ── CONTACT CARD ── */
+    .contact-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+      transition: transform 0.1s;
+    }
+
+    .contact-card:first-child { border-radius: var(--radius) var(--radius) 6px 6px; }
+    .contact-card:last-child  { border-radius: 6px 6px var(--radius) var(--radius); }
+    .contact-card:only-child  { border-radius: var(--radius); }
+    .contact-card:not(:last-child) { margin-bottom: 1px; }
+
+    .contact-info { flex: 1; min-width: 0; }
+
+    .contact-name {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .contact-number {
+      font-size: 13px;
+      color: var(--sub);
+      margin-top: 2px;
+    }
+
+    .contact-notes {
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 2px;
+      font-style: italic;
+    }
+
+    .call-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      width: 50px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-left: 12px;
+      text-decoration: none;
+      transition: background 0.15s, transform 0.1s;
+      box-shadow: 0 2px 8px rgba(46,158,107,0.3);
+    }
+
+    .call-btn:active {
+      background: #227951;
+      transform: scale(0.95);
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--sub);
+    }
+
+    .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+    .empty-state h3 { font-size: 17px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .empty-state p { font-size: 14px; line-height: 1.5; }
+
+    /* ── CONFIG PANEL ── */
+    .config-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: flex-end;
+    }
+
+    .config-overlay.open { display: flex; }
+
+    .config-panel {
+      background: white;
+      border-radius: 20px 20px 0 0;
+      padding: 20px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      animation: slideUp 0.25s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
+    }
+
+    .config-panel h2 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .config-panel p {
+      font-size: 13px;
+      color: var(--sub);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--sub);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="url"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 16px;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus, input[type="url"]:focus {
+      border-color: var(--primary);
+    }
+
+    .config-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn:active { opacity: 0.8; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-ghost { background: var(--bg); color: var(--text); }
+
+    .hint-box {
+      background: #f0f7ff;
+      border: 1px solid #c5dcf0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #2a5080;
+      margin-bottom: 16px;
+    }
+
+    .hint-box strong { font-weight: 700; }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1a2a35;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.25s;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 300;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── SETUP NOTICE ── */
+    .setup-notice {
+      background: linear-gradient(135deg, #1B4F6A, #2a7a99);
+      color: white;
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .setup-notice h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .setup-notice p  { font-size: 13px; opacity: 0.85; line-height: 1.5; margin-bottom: 14px; }
+
+    .setup-notice .btn {
+      background: white;
+      color: var(--primary);
+      flex: none;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="header-title">
+      <div class="header-icon">📞</div>
+      <h1>Phone Directory<span>Strathmore Lodge</span></h1>
+    </div>
+    <div class="sync-indicator" id="syncIndicator">
+      <span id="syncLabel">–</span>
+      <span class="sync-dot" id="syncDot"></span>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="search" id="search" placeholder="Search name or number…" oninput="renderContacts()" autocomplete="off" spellcheck="false">
+  </div>
+  <div id="status-bar"></div>
+</header>
+
+<main id="main">
+  <!-- contacts rendered here -->
+</main>
+
+<!-- Config panel -->
+<div class="config-overlay" id="configOverlay">
+  <div class="config-panel">
+    <h2>⚙️ Setup</h2>
+    <p>Paste your Google Sheets sync URL below. You only need to do this once per phone.</p>
+
+    <div class="hint-box">
+      <strong>How to get the URL:</strong><br>
+      1. Open your Google Sheet<br>
+      2. Click <strong>File → Share → Publish to web</strong><br>
+      3. Choose <strong>Sheet1</strong> and <strong>CSV</strong> format<br>
+      4. Click <strong>Publish</strong> and copy the link<br>
+      5. Paste it here 👇
+    </div>
+
+    <label for="sheetUrl">Google Sheets CSV URL</label>
+    <input type="url" id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/d/…">
+
+    <div class="config-actions">
+      <button class="btn btn-ghost" onclick="closeConfig()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveConfig()">Save & Sync</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+  // ── CONFIG ──────────────────────────────────────────
+  const STORAGE_KEY   = 'sl_directory_contacts';
+  const SYNCED_KEY    = 'sl_directory_synced';
+  const SHEET_URL_KEY = 'sl_sheet_url';
+
+  let contacts = [];
+
+  // ── BOOT ────────────────────────────────────────────
+  window.addEventListener('DOMContentLoaded', () => {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // Immediately show cached data so app is usable at once
+    const cached = localStorage.getItem(STORAGE_KEY);
+    if (cached) {
+      contacts = JSON.parse(cached);
+      renderContacts();
+      updateStatusBar();
+    } else {
+      renderMain();
+    }
+
+    // Then attempt background sync automatically
+    autoSync();
+  });
+
+  // ── AUTO SYNC ON OPEN ────────────────────────────────
+  async function autoSync() {
+    const url = localStorage.getItem(SHEET_URL_KEY);
+    if (!url) return; // not configured yet
+
+    setSyncState('checking', 'Checking…');
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000); // 8s timeout
+
+      const res = await fetch(url + '&t=' + Date.now(), { signal: controller.signal });
+      clearTimeout(timeout);
+
+      if (!res.ok) throw new Error('Bad response');
+
+      const csv = await res.text();
+      const fresh = parseCSV(csv);
+
+      // Only update if something changed
+      const oldJSON = localStorage.getItem(STORAGE_KEY) || '[]';
+      const newJSON  = JSON.stringify(fresh);
+      if (newJSON !== oldJSON) {
+        contacts = fresh;
+        localStorage.setItem(STORAGE_KEY, newJSON);
+        renderContacts();
+        showToast('✓ Directory updated');
+      }
+
+      localStorage.setItem(SYNCED_KEY, new Date().toISOString());
+      updateStatusBar();
+      setSyncState('ok', 'Live');
+
+    } catch (err) {
+      // Network unavailable or timed out — silently use cache
+      const hasCached = !!localStorage.getItem(STORAGE_KEY);
+      if (hasCached) {
+        setSyncState('offline', 'Offline');
+        // Don't bother the user with a toast — cached version is showing fine
+      } else {
+        setSyncState('offline', 'Offline');
+        showToast('⚠ No connection – no cached data available');
+      }
+    }
+  }
+
+  // ── SYNC INDICATOR ───────────────────────────────────
+  function setSyncState(state, label) {
+    const dot = document.getElementById('syncDot');
+    const lbl = document.getElementById('syncLabel');
+    dot.className = 'sync-dot ' + state;
+    lbl.textContent = label;
+  }
+
+  // ── CSV PARSER ───────────────────────────────────────
+  // Expected columns: Name, Number, Category, Notes (Notes optional)
+  function parseCSV(csv) {
+    const lines = csv.trim().split('\n');
+    if (lines.length < 2) return [];
+
+    // Skip header row
+    return lines.slice(1).map(line => {
+      const cols = splitCSVLine(line);
+      return {
+        name:     (cols[0] || '').trim(),
+        number:   (cols[1] || '').trim(),
+        category: (cols[2] || 'General').trim(),
+        notes:    (cols[3] || '').trim()
+      };
+    }).filter(c => c.name && c.number);
+  }
+
+  function splitCSVLine(line) {
+    const result = [];
+    let current = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        inQuotes = !inQuotes;
+      } else if (ch === ',' && !inQuotes) {
+        result.push(current);
+        current = '';
+      } else {
+        current += ch;
+      }
+    }
+    result.push(current);
+    return result;
+  }
+
+  // ── RENDER ───────────────────────────────────────────
+  function renderContacts() {
+    const query = document.getElementById('search').value.toLowerCase().trim();
+    const main  = document.getElementById('main');
+
+    if (!contacts.length) {
+      renderMain();
+      return;
+    }
+
+    // Filter
+    const filtered = query
+      ? contacts.filter(c =>
+          c.name.toLowerCase().includes(query) ||
+          c.number.includes(query) ||
+          c.category.toLowerCase().includes(query) ||
+          c.notes.toLowerCase().includes(query)
+        )
+      : contacts;
+
+    if (!filtered.length) {
+      main.innerHTML = `
+        <div class="empty-state">
+          <div class="emoji">🔍</div>
+          <h3>No results</h3>
+          <p>No contacts match "<strong>${escHtml(query)}</strong>"</p>
+        </div>`;
+      return;
+    }
+
+    // Group by category
+    const groups = {};
+    filtered.forEach(c => {
+      if (!groups[c.category]) groups[c.category] = [];
+      groups[c.category].push(c);
+    });
+
+    // Sort categories alphabetically, but keep "General" last
+    const sortedCats = Object.keys(groups).sort((a, b) => {
+      if (a === 'General') return 1;
+      if (b === 'General') return -1;
+      return a.localeCompare(b);
+    });
+
+    main.innerHTML = sortedCats.map(cat => `
+      <div class="category-section">
+        <div class="category-label">${escHtml(cat)}</div>
+        <div class="category-cards">
+          ${groups[cat].map(c => contactCard(c)).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function contactCard(c) {
+    const tel = c.number.replace(/\s+/g, '');
+    return `
+      <div class="contact-card">
+        <div class="contact-info">
+          <div class="contact-name">${escHtml(c.name)}</div>
+          <div class="contact-number">${escHtml(c.number)}</div>
+          ${c.notes ? `<div class="contact-notes">${escHtml(c.notes)}</div>` : ''}
+        </div>
+        <a class="call-btn" href="tel:${escHtml(tel)}" aria-label="Call ${escHtml(c.name)}">📞</a>
+      </div>`;
+  }
+
+  function renderMain() {
+    const main = document.getElementById('main');
+    if (!localStorage.getItem(SHEET_URL_KEY)) {
+      main.innerHTML = `
+        <div class="setup-notice">
+          <h3>Welcome to the Directory</h3>
+          <p>Connect your Google Sheet to get started. You only need to do this once.</p>
+          <button class="btn" onclick="openConfig()">⚙️ Set up Google Sheet</button>
+        </div>`;
+    } else {
+      main.innerHTML = `
+        <div class="empty-state">
+          <div class="emoji">📭</div>
+          <h3>No contacts yet</h3>
+          <p>The app will try to load the directory automatically when connected to the internet.</p>
+        </div>`;
+    }
+  }
+
+  // ── STATUS BAR ───────────────────────────────────────
+  function updateStatusBar() {
+    const bar   = document.getElementById('status-bar');
+    const synced = localStorage.getItem(SYNCED_KEY);
+    if (!synced) { bar.classList.remove('visible'); return; }
+
+    const d = new Date(synced);
+    const fmt = d.toLocaleDateString('en-GB', { day:'numeric', month:'short' }) +
+                ' at ' + d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+    bar.textContent = `Last synced: ${fmt}  ·  ${contacts.length} contacts`;
+    bar.classList.add('visible');
+  }
+
+  // ── CONFIG PANEL ─────────────────────────────────────
+  function openConfig() {
+    document.getElementById('sheetUrl').value = localStorage.getItem(SHEET_URL_KEY) || '';
+    document.getElementById('configOverlay').classList.add('open');
+  }
+
+  function closeConfig() {
+    document.getElementById('configOverlay').classList.remove('open');
+  }
+
+  function saveConfig() {
+    const url = document.getElementById('sheetUrl').value.trim();
+    if (!url) { showToast('Please enter a URL'); return; }
+    localStorage.setItem(SHEET_URL_KEY, url);
+    closeConfig();
+    syncData();
+  }
+
+  // Close config if tapping outside panel
+  document.getElementById('configOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeConfig();
+  });
+
+  // ── TOAST ────────────────────────────────────────────
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ── UTILS ────────────────────────────────────────────
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+</script>
+</body>
+</html>
